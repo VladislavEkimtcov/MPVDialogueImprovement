@@ -1,0 +1,205 @@
+<Window x:Class="MPVDialogueImprovement.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MPV Dialogue Improvement"
+        Icon="Assets/appicon.ico"
+        Width="860" Height="940"
+        MinWidth="720" MinHeight="800"
+        Background="#111620"
+        Foreground="#E2E8F0"
+        AllowDrop="True"
+        PreviewDragOver="Window_PreviewDragOver"
+        DragLeave="Window_DragLeave"
+        Drop="Window_Drop"
+        Closed="Window_Closed"
+        WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="#182030" />
+      <Setter Property="BorderBrush" Value="#293448" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="12" />
+      <Setter Property="Margin" Value="0,0,0,10" />
+    </Style>
+    <Style x:Key="OptionCard" TargetType="Border">
+      <Setter Property="Background" Value="#10151F" />
+      <Setter Property="BorderBrush" Value="#293448" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="9,7" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+  </Window.Resources>
+  <Grid Margin="18">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <!-- Header -->
+    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+      <Button x:Name="BtnLocateMpv" DockPanel.Dock="Right" Content="Locate mpv..." Click="BtnLocateMpv_Click" VerticalAlignment="Center"
+              ToolTip="Pick mpv.exe if it was not found automatically" />
+      <StackPanel Orientation="Vertical">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Background="#FF8800" CornerRadius="5" Padding="7,3" Margin="0,0,10,0">
+            <TextBlock Text="MPV Dialogue Improvement" FontWeight="Bold" Foreground="#111620" FontSize="14" />
+          </Border>
+          <TextBlock Text="Hear the dialogue again (mpv)" FontSize="18" FontWeight="Bold" Foreground="#F8FAFC" VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBlock x:Name="TxtMpvStatus" Margin="0,4,0,0" FontSize="12" Foreground="#94A3B8" Text="Locating mpv..." TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+    </DockPanel>
+
+    <!-- Open with -->
+    <Border Grid.Row="1" Background="#182030" BorderBrush="#293448" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,0,0,10">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="BtnUpdateOpenWithPath" Content="Update Path" Click="BtnUpdateOpenWithPath_Click"
+                  Visibility="Collapsed" Padding="9,3" FontSize="11.5" Margin="0,0,8,0"
+                  Background="#B45309" BorderBrush="#F59E0B" Foreground="#FFFFFF" />
+          <TextBlock x:Name="TxtOpenWithStatus" FontSize="11.8" Foreground="#94A3B8" VerticalAlignment="Center" Text="Checking..." />
+        </StackPanel>
+        <CheckBox x:Name="ChkOpenWithIntegration"
+                  Content="Add MPV Dialogue Improvement to the Windows &quot;Open with&quot; menu for video files"
+                  Foreground="#E2E8F0" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"
+                  Checked="ChkOpenWithIntegration_Changed" Unchecked="ChkOpenWithIntegration_Changed"
+                  ToolTip="Per-user (HKCU) registration; your default player is not changed." />
+      </DockPanel>
+    </Border>
+
+    <!-- Drop zone -->
+    <Border x:Name="DropZoneBorder" Grid.Row="2" Background="#182030" BorderBrush="#334155" BorderThickness="2" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+      <DockPanel>
+        <Button x:Name="BtnBrowse" DockPanel.Dock="Right" Content="Browse Video..." Click="BtnBrowse_Click" Margin="12,0,0,0" VerticalAlignment="Center" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock x:Name="TxtDropTitle" Text="Drop a video file anywhere in this window" FontSize="14" FontWeight="SemiBold" Foreground="#F8FAFC" />
+          <TextBlock x:Name="TxtFileDetails" Margin="0,4,0,0" FontSize="12" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"
+                     Text="MKV/WebM use the fast native parser; MP4, AVI, MOV, TS and anything else mpv can open also work." />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Track + settings -->
+    <Border Grid.Row="3" Style="{StaticResource Card}">
+      <StackPanel>
+        <DockPanel Margin="0,0,0,6">
+          <TextBlock Text="1. Audio track" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" />
+          <TextBlock x:Name="TxtTrackCount" FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Right" />
+        </DockPanel>
+        <ListBox x:Name="LstTracks" Height="78" Background="#10151F" Foreground="#E2E8F0" BorderBrush="#293448"
+                 FontSize="12.5" SelectionChanged="LstTracks_SelectionChanged" />
+        <WrapPanel Margin="0,8,0,0" Orientation="Horizontal">
+          <TextBlock Text="Speakers:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <ComboBox x:Name="CmbOutput" Width="200" Margin="0,0,14,0" SelectionChanged="Settings_Changed">
+            <ComboBoxItem Content="Auto (Windows default)" Tag="Auto" IsSelected="True" />
+            <ComboBoxItem Content="Stereo / headphones / TV" Tag="Stereo" />
+            <ComboBoxItem Content="5.1 surround" Tag="Surround51" />
+          </ComboBox>
+          <TextBlock Text="Dialogue level:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <ComboBox x:Name="CmbTarget" Width="210" Margin="0,0,14,0" SelectionChanged="Settings_Changed">
+            <ComboBoxItem Content="TV / speakers (-24 LUFS)" Tag="-24" IsSelected="True" />
+            <ComboBoxItem Content="Night / soundbar (-20 LUFS)" Tag="-20" />
+            <ComboBoxItem Content="Laptop / phone (-16 LUFS)" Tag="-16" />
+            <ComboBoxItem Content="Keep original level" Tag="keep" />
+          </ComboBox>
+          <Button x:Name="BtnAnalyze" Content="2. Analyze" Click="BtnAnalyze_Click" Padding="14,3"
+                  Background="#FF8800" BorderBrush="#FF9E2C" Foreground="#111620" FontWeight="SemiBold" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Options -->
+    <Border Grid.Row="4" Style="{StaticResource Card}">
+      <StackPanel>
+        <DockPanel Margin="0,0,0,6">
+          <TextBlock Text="3. Fixes (ranked; recommended ones are pre-selected)" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" />
+          <TextBlock x:Name="TxtOptionsNote" FontSize="11.5" Foreground="#94A3B8" HorizontalAlignment="Right" />
+        </DockPanel>
+        <Border Style="{StaticResource OptionCard}">
+          <StackPanel>
+            <CheckBox x:Name="ChkOpt1" Checked="Option_Changed" Unchecked="Option_Changed" IsEnabled="False">
+              <TextBlock x:Name="TxtOpt1Title" Text="Encoder night mode (Dolby DRC)" FontWeight="SemiBold" Foreground="#E2E8F0" />
+            </CheckBox>
+            <TextBlock x:Name="TxtOpt1Reason" Margin="20,2,0,0" FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" Text="Analyze a track to find out." />
+            <TextBlock x:Name="TxtOpt1Prediction" Margin="20,2,0,0" FontSize="11.5" Foreground="#4ADE80" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource OptionCard}">
+          <StackPanel>
+            <CheckBox x:Name="ChkOpt2" Checked="Option_Changed" Unchecked="Option_Changed" IsEnabled="False">
+              <TextBlock x:Name="TxtOpt2Title" Text="Smart downmix" FontWeight="SemiBold" Foreground="#E2E8F0" />
+            </CheckBox>
+            <TextBlock x:Name="TxtOpt2Reason" Margin="20,2,0,0" FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
+            <TextBlock x:Name="TxtOpt2Prediction" Margin="20,2,0,0" FontSize="11.5" Foreground="#4ADE80" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource OptionCard}">
+          <StackPanel>
+            <CheckBox x:Name="ChkOpt3" Checked="Option_Changed" Unchecked="Option_Changed" IsEnabled="False">
+              <TextBlock x:Name="TxtOpt3Title" Text="Smart compression" FontWeight="SemiBold" Foreground="#E2E8F0" />
+            </CheckBox>
+            <TextBlock x:Name="TxtOpt3Reason" Margin="20,2,0,0" FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" />
+            <TextBlock x:Name="TxtOpt3Prediction" Margin="20,2,0,0" FontSize="11.5" Foreground="#4ADE80" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <WrapPanel Margin="0,4,0,0">
+          <Button x:Name="BtnReverify" Content="Re-measure selection" Click="BtnReverify_Click" Margin="0,0,8,0" Padding="10,3" />
+          <Button x:Name="BtnPlay" Content="4. Play in mpv" Click="BtnPlay_Click" Margin="0,0,8,0" Padding="14,3"
+                  Background="#16A34A" BorderBrush="#22C55E" Foreground="#FFFFFF" FontWeight="SemiBold" />
+          <Button x:Name="BtnCopyCmd" Content="Copy mpv command" Click="BtnCopyCmd_Click" Padding="10,3" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Results -->
+    <Border Grid.Row="5" Style="{StaticResource Card}">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0" Margin="0,0,0,8">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Background="#10151F" BorderBrush="#293448" BorderThickness="1" CornerRadius="6" Padding="10">
+            <StackPanel>
+              <TextBlock Text="BEFORE (plain mpv)" FontSize="11.5" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,4" />
+              <TextBlock x:Name="TxtBefore" FontFamily="Consolas" FontSize="11.8" Foreground="#CBD5E1" TextWrapping="Wrap" Text="-" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Background="#10151F" BorderBrush="#293448" BorderThickness="1" CornerRadius="6" Padding="10">
+            <StackPanel>
+              <TextBlock x:Name="TxtAfterHeader" Text="AFTER (measured through mpv)" FontSize="11.5" FontWeight="Bold" Foreground="#4ADE80" Margin="0,0,0,4" />
+              <TextBlock x:Name="TxtAfter" FontFamily="Consolas" FontSize="11.8" Foreground="#E2E8F0" TextWrapping="Wrap" Text="-" />
+            </StackPanel>
+          </Border>
+        </Grid>
+        <TextBox Grid.Row="1" x:Name="TxtDetails" IsReadOnly="True" Background="#10151F" Foreground="#CBD5E1" BorderBrush="#293448"
+                 FontFamily="Consolas" FontSize="11.4" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="8" MinHeight="80"
+                 Text="Drop a video, pick the audio track and click Analyze." />
+      </Grid>
+    </Border>
+
+    <!-- Status -->
+    <Border Grid.Row="6" Background="#182030" BorderBrush="#293448" BorderThickness="1" CornerRadius="6" Padding="10,7">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Name="TxtStatusBar" FontSize="12" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis" Text="Ready." VerticalAlignment="Center" />
+        <ProgressBar x:Name="ProgressWork" Grid.Column="1" Width="130" Height="12" Margin="12,0,0,0" IsIndeterminate="True" Visibility="Collapsed" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
